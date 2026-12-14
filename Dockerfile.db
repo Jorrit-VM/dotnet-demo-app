@@ -1,0 +1,12 @@
+# Image voor de MariaDB-database van de todo-app.
+# Het schema zit IN het image: de pipeline kan geen bestanden uit de
+# Jenkins-workspace als volume mounten (die staan niet op de Docker-host).
+FROM mariadb:11
+
+# Scripts in deze map voert MariaDB automatisch uit bij de EERSTE start
+# (lege datamap), in de database die in MARIADB_DATABASE staat.
+COPY TodoApp/schema.sql /docker-entrypoint-initdb.d/01-schema.sql
+
+# Docker controleert zelf of de database klaar is om verbindingen te aanvaarden
+HEALTHCHECK --interval=5s --timeout=5s --retries=20 \
+  CMD ["healthcheck.sh", "--connect", "--innodb_initialized"]
